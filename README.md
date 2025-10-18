@@ -42,18 +42,18 @@ We expose several levels of interface with the Mamba model.
 
 Mamba is based on a selective SSM layer, which is the focus of the paper (Section 3; Algorithm 2).
 
-Source: [ops/selective_scan_interface.py](mamba_ssm/ops/selective_scan_interface.py).
+Source: [ops/selective_scan_interface.py](mamba_bench/ops/selective_scan_interface.py).
 
 ### Mamba Block
 
 The main module of this repository is the Mamba architecture block wrapping the selective SSM.
 
-Source: [modules/mamba_simple.py](mamba_ssm/modules/mamba_simple.py).
+Source: [modules/mamba_simple.py](mamba_bench/modules/mamba_simple.py).
 
 Usage:
 ``` python
 import torch
-from mamba_ssm import Mamba
+from mamba_bench import Mamba
 
 batch, length, dim = 2, 64, 16
 x = torch.randn(batch, length, dim).to("cuda")
@@ -70,13 +70,13 @@ assert y.shape == x.shape
 
 ### Mamba-2
 
-The Mamba-2 block is implemented at [modules/mamba2.py](mamba_ssm/modules/mamba2.py).
+The Mamba-2 block is implemented at [modules/mamba2.py](mamba_bench/modules/mamba2.py).
 
-A simpler version is at [modules/mamba2_simple.py](mamba_ssm/modules/mamba2_simple.py)
+A simpler version is at [modules/mamba2_simple.py](mamba_bench/modules/mamba2_simple.py)
 
 The usage is similar to Mamba(-1):
 ``` python
-from mamba_ssm import Mamba2
+from mamba_bench import Mamba2
 model = Mamba2(
     # This module uses roughly 3 * expand * d_model^2 parameters
     d_model=dim, # Model dimension d_model
@@ -91,13 +91,13 @@ assert y.shape == x.shape
 #### SSD
 
 A minimal version of the inner SSD module (Listing 1 from the Mamba-2 paper) with conversion between "discrete" and "continuous" SSM versions
-is at [modules/ssd_minimal.py](mamba_ssm/modules/ssd_minimal.py).
+is at [modules/ssd_minimal.py](mamba_bench/modules/ssd_minimal.py).
 
 ### Mamba Language Model
 
 Finally, we provide an example of a complete language model: a deep sequence model backbone (with repeating Mamba blocks) + language model head.
 
-Source: [models/mixer_seq_simple.py](mamba_ssm/models/mixer_seq_simple.py).
+Source: [models/mixer_seq_simple.py](mamba_bench/models/mixer_seq_simple.py).
 
 This is an example of how to integrate Mamba into an end-to-end neural network.
 This example is used in the generation scripts below.
@@ -140,21 +140,21 @@ library.
 1. Install `lm-evaluation-harness` by `pip install lm-eval==0.4.2`.
 2. Run evaluation with (more documentation at the [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness/tree/big-refactor) repo):
 ``` sh
-lm_eval --model mamba_ssm --model_args pretrained=state-spaces/mamba-130m --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande,openbookqa --device cuda --batch_size 256
+lm_eval --model mamba_bench --model_args pretrained=state-spaces/mamba-130m --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande,openbookqa --device cuda --batch_size 256
 python evals/lm_harness_eval.py --model hf --model_args pretrained=EleutherAI/pythia-160m --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande --device cuda --batch_size 64
 ```
 
 To reproduce the results on the `mamba-2.8b-slimpj` model reported in the blogposts:
 ``` sh
-lm_eval --model mamba_ssm --model_args pretrained=state-spaces/mamba-2.8b-slimpj --tasks boolq,piqa,hellaswag,winogrande,arc_easy,arc_challenge,openbookqa,race,truthfulqa_mc2 --device cuda --batch_size 256
-lm_eval --model mamba_ssm --model_args pretrained=state-spaces/mamba-2.8b-slimpj --tasks mmlu --num_fewshot 5 --device cuda --batch_size 256
+lm_eval --model mamba_bench --model_args pretrained=state-spaces/mamba-2.8b-slimpj --tasks boolq,piqa,hellaswag,winogrande,arc_easy,arc_challenge,openbookqa,race,truthfulqa_mc2 --device cuda --batch_size 256
+lm_eval --model mamba_bench --model_args pretrained=state-spaces/mamba-2.8b-slimpj --tasks mmlu --num_fewshot 5 --device cuda --batch_size 256
 ```
 
 To run evaluations on Mamba-2 models, simply replace the model names:
 ``` sh
-lm_eval --model mamba_ssm --model_args pretrained=state-spaces/mamba2-2.7b --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande,openbookqa --device cuda --batch_size 256
-lm_eval --model mamba_ssm --model_args pretrained=state-spaces/transformerpp-2.7b --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande,openbookqa --device cuda --batch_size 256
-lm_eval --model mamba_ssm --model_args pretrained=state-spaces/mamba2attn-2.7b --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande,openbookqa --device cuda --batch_size 256
+lm_eval --model mamba_bench --model_args pretrained=state-spaces/mamba2-2.7b --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande,openbookqa --device cuda --batch_size 256
+lm_eval --model mamba_bench --model_args pretrained=state-spaces/transformerpp-2.7b --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande,openbookqa --device cuda --batch_size 256
+lm_eval --model mamba_bench --model_args pretrained=state-spaces/mamba2attn-2.7b --tasks lambada_openai,hellaswag,piqa,arc_easy,arc_challenge,winogrande,openbookqa --device cuda --batch_size 256
 ```
 
 Note that the result of each task might differ from reported values by 0.1-0.3 due to noise in the evaluation process.
@@ -201,9 +201,9 @@ as a first step please try a framework storing parameters in fp32 (such as AMP).
 
 ### Initialization
 Some parts of the model have initializations inherited from prior work on S4 models.
-For [example](https://github.com/state-spaces/mamba/blob/f0affcf69f06d1d06cef018ff640bf080a11c421/mamba_ssm/modules/mamba_simple.py#L102), the $\Delta$ parameter has a targeted range by initializing the bias of its linear projection.
+For [example](https://github.com/state-spaces/mamba/blob/f0affcf69f06d1d06cef018ff640bf080a11c421/mamba_bench/modules/mamba_simple.py#L102), the $\Delta$ parameter has a targeted range by initializing the bias of its linear projection.
 However, some frameworks may have post-initialization hooks (e.g. setting all bias terms in `nn.Linear` modules to zero).
-If this is the case, you may have to add custom logic (e.g. this [line](https://github.com/state-spaces/mamba/blob/f0affcf69f06d1d06cef018ff640bf080a11c421/mamba_ssm/modules/mamba_simple.py#L104) turns off re-initializing in our trainer, but would be a no-op in any other framework)
+If this is the case, you may have to add custom logic (e.g. this [line](https://github.com/state-spaces/mamba/blob/f0affcf69f06d1d06cef018ff640bf080a11c421/mamba_bench/modules/mamba_simple.py#L104) turns off re-initializing in our trainer, but would be a no-op in any other framework)
 that is specific to the training framework.
 
 ## Additional Prerequisites for AMD cards

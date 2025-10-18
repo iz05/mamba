@@ -33,7 +33,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 # ninja build does not work unless include_dirs are abs path
 this_dir = os.path.dirname(os.path.abspath(__file__))
 
-PACKAGE_NAME = "mamba_ssm"
+PACKAGE_NAME = "mamba_bench"
 
 BASE_WHEEL_URL = "https://github.com/state-spaces/mamba/releases/download/{tag_name}/{wheel_name}"
 
@@ -288,14 +288,14 @@ def get_wheel_url():
 
     python_version = f"cp{sys.version_info.major}{sys.version_info.minor}"
     platform_name = get_platform()
-    mamba_ssm_version = get_package_version()
+    mamba_bench_version = get_package_version()
     torch_version = f"{torch_version_raw.major}.{torch_version_raw.minor}"
     cxx11_abi = str(torch._C._GLIBCXX_USE_CXX11_ABI).upper()
 
     # Determine wheel URL based on CUDA version, torch version, python version and OS
-    wheel_filename = f"{PACKAGE_NAME}-{mamba_ssm_version}+{cuda_or_hip}{gpu_compute_version}torch{torch_version}cxx11abi{cxx11_abi}-{python_version}-{python_version}-{platform_name}.whl"
+    wheel_filename = f"{PACKAGE_NAME}-{mamba_bench_version}+{cuda_or_hip}{gpu_compute_version}torch{torch_version}cxx11abi{cxx11_abi}-{python_version}-{python_version}-{platform_name}.whl"
     wheel_url = BASE_WHEEL_URL.format(
-        tag_name=f"v{mamba_ssm_version}", wheel_name=wheel_filename
+        tag_name=f"v{mamba_bench_version}", wheel_name=wheel_filename
     )
     return wheel_url, wheel_filename
 
@@ -346,7 +346,7 @@ setup(
             "dist",
             "docs",
             "benchmarks",
-            "mamba_ssm.egg-info",
+            "mamba_bench.egg-info",
         )
     ),
     author="Tri Dao, Albert Gu",

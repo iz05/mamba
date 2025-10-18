@@ -1,9 +1,9 @@
 import torch
 import torch.nn.functional as F
 
-from mamba_ssm.models.mixer_seq_simple import MambaLMHeadModel
-from mamba_ssm.models.config_mamba import MambaConfig
-from mamba_ssm.utils.generation import InferenceParams
+from mamba_bench.models.mixer_seq_simple import MambaLMHeadModel
+from mamba_bench.models.config_mamba import MambaConfig
+from mamba_bench.utils.generation import InferenceParams
 
 import pytest
 
